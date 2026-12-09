@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GOAT Showcase Program 2026</title>
+  <style>
+    body { margin: 0; padding: 12px; background: #2a0306; color: #fff; font-family: Arial, sans-serif; text-align: center; }
+    canvas { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto 12px; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.5); }
+    a { color: #f0c96a; }
+  </style>
+</head>
+<body>
+  <p id="status">Loading program…</p>
+  <main id="pages"></main>
+  <noscript><a href="GOAT_Showcase_Program_2026-v5.pdf">Open the program</a></noscript>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    const FILE = "GOAT_Showcase_Program_2026-v5.pdf";
+    const status = document.getElementById("status");
+
+    async function showProgram() {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      const pdf = await pdfjsLib.getDocument({ url: FILE, isEvalSupported: false }).promise;
+
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const page = await pdf.getPage(n);
+        // Render 1600px wide so it stays sharp when people pinch to zoom
+        const viewport = page.getViewport({ scale: 1600 / page.getViewport({ scale: 1 }).width });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", "Program page " + n);
+        document.getElementById("pages").appendChild(canvas);
+
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        status.hidden = true;
+      }
+    }
+
+    showProgram().catch(() => {
+      status.hidden = false;
+      status.innerHTML = 'Couldn’t load the viewer. <a href="' + FILE + '">Open the program</a>';
+    });
+  </script>
+</body>
+</html>
